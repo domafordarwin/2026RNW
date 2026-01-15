@@ -16,6 +16,8 @@ class Submission < ApplicationRecord
     submitted_at.present?
   end
 
+  alias_method :submitted?, :completed?
+
   def in_progress?
     !completed?
   end
@@ -29,27 +31,42 @@ class Submission < ApplicationRecord
     [ remaining, 0 ].max
   end
 
-  def calculate_score!
+  def progress_percentage
+    return 0 if exam.questions.count.zero?
+    return 100 if completed?
+    
+    answered = answers&.keys&.count || 0
+    (answered.to_f / exam.questions.count * 100).round
+  end
+
+  def grade_exam!
     return if answers.blank?
 
     total = 0
-    analysis = {}
+    analysis = Hash.new { |h, k| h[k] = { correct: 0, total: 0, score: 0, max_score: 0 } }
 
     exam.questions.each do |question|
-      answer_key = "q_#{question.id}"
-      user_answer = answers[answer_key].to_i
+      user_answer = answers[question.id.to_s]&.to_i
+      category = question.category || "기타"
+      
+      analysis[category][:total] += 1
+      analysis[category][:max_score] += question.score
 
       if user_answer == question.correct_answer
         total += question.score
-        analysis[question.category] ||= { correct: 0, total: 0, score: 0 }
-        analysis[question.category][:correct] += 1
-        analysis[question.category][:score] += question.score
+        analysis[category][:correct] += 1
+        analysis[category][:score] += question.score
       end
+    end
 
-      analysis[question.category] ||= { correct: 0, total: 0, score: 0 }
-      analysis[question.category][:total] += 1
+    # 각 영역별 정답률 계산
+    analysis.each do |category, data|
+      data[:percentage] = data[:total].zero? ? 0 : (data[:correct].to_f / data[:total] * 100).round(1)
     end
 
     update!(total_score: total, result_analysis: analysis)
   end
+
+  # 이전 메서드 호환성 유지
+  alias_method :calculate_score!, :grade_exam!
 end

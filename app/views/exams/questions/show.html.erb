@@ -1,0 +1,59 @@
+<%= turbo_frame_tag "question_frame" do %>
+  <div class="bg-white rounded-xl shadow-md p-8">
+    <!-- 문제 헤더 -->
+    <div class="flex items-center justify-between mb-6 pb-4 border-b">
+      <div class="flex items-center space-x-3">
+        <span class="bg-blue-500 text-white px-4 py-2 rounded-lg font-bold text-lg">
+          문제 <%= @current_index + 1 %>
+        </span>
+        <% if @question.category.present? %>
+          <span class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm">
+            <%= @question.category %>
+          </span>
+        <% end %>
+      </div>
+      <div class="text-sm text-gray-500">
+        배점: <%= @question.score %>점
+      </div>
+    </div>
+
+    <!-- 문제 내용 -->
+    <div class="prose max-w-none mb-8">
+      <div class="text-lg leading-relaxed text-gray-800">
+        <%= raw @question.content_html %>
+      </div>
+    </div>
+
+    <!-- 선택지 -->
+    <div class="space-y-3" data-controller="autosave" data-autosave-question-id-value="<%= @question.id %>">
+      <% current_answer = @submission.answers&.[](@question.id.to_s) %>
+      
+      <% @question.options&.each_with_index do |option, index| %>
+        <label class="flex items-start p-4 border-2 rounded-lg cursor-pointer transition-all hover:bg-blue-50
+                      <%= 'bg-blue-50 border-blue-500' if current_answer == (index + 1) %>
+                      <%= 'border-gray-200' if current_answer != (index + 1) %>"
+               data-answer="<%= index + 1 %>">
+          <input type="radio" 
+                 name="answer" 
+                 value="<%= index + 1 %>"
+                 <%= 'checked' if current_answer == (index + 1) %>
+                 data-action="change->autosave#save"
+                 data-autosave-target="input"
+                 class="mt-1 mr-3 h-5 w-5 text-blue-500 focus:ring-blue-500">
+          <div class="flex-1">
+            <span class="font-semibold text-gray-700 mr-2"><%= index + 1 %>.</span>
+            <span class="text-gray-800"><%= option['text'] || option[:text] %></span>
+          </div>
+        </label>
+      <% end %>
+    </div>
+
+    <!-- 저장 상태 표시 -->
+    <div class="mt-6 text-center">
+      <p class="text-sm text-gray-500" data-autosave-target="status">
+        <span class="inline-block w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+        답안이 자동으로 저장됩니다
+      </p>
+    </div>
+  </div>
+<% end %>

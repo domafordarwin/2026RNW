@@ -1,0 +1,84 @@
+<div class="min-h-screen bg-gray-50">
+  <div class="container mx-auto px-4 py-8">
+    <!-- 페이지 헤더 -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-[#1A2B4C] mb-2">문해력 진단 평가</h1>
+      <p class="text-gray-600">나의 학년에 맞는 진단 평가를 응시하세요</p>
+    </div>
+
+    <!-- 시험 목록 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <% @exams.each do |exam| %>
+        <div class="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow overflow-hidden">
+          <!-- 시험 정보 -->
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold">
+                <%= exam.target_grade %>학년
+              </span>
+              <span class="text-sm text-gray-500">
+                <%= exam.time_limit %>분
+              </span>
+            </div>
+
+            <h3 class="text-xl font-bold text-[#1A2B4C] mb-2">
+              <%= exam.title %>
+            </h3>
+
+            <div class="flex items-center text-sm text-gray-600 mb-4">
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+              총 <%= exam.questions.count %>문항
+            </div>
+
+            <% user_submission = current_user.submissions.find_by(exam: exam) %>
+            
+            <% if user_submission&.submitted? %>
+              <!-- 이미 제출한 경우 -->
+              <div class="bg-green-50 border border-green-200 rounded-lg p-3 mb-3">
+                <p class="text-sm text-green-800 font-semibold">
+                  ✓ 제출 완료
+                </p>
+                <p class="text-xs text-green-600 mt-1">
+                  <%= user_submission.submitted_at.strftime('%Y년 %m월 %d일') %>
+                </p>
+              </div>
+              <%= link_to "결과 보기", "#", 
+                  class: "block w-full text-center bg-gray-500 text-white hover:bg-gray-600 rounded-lg px-4 py-2 font-semibold transition-colors" %>
+            <% elsif user_submission&.in_progress? %>
+              <!-- 응시 중인 경우 -->
+              <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-3">
+                <p class="text-sm text-yellow-800 font-semibold">
+                  ⏳ 응시 중
+                </p>
+                <p class="text-xs text-yellow-600 mt-1">
+                  진행률: <%= user_submission.progress_percentage %>%
+                </p>
+              </div>
+              <%= link_to "계속하기", take_exam_path(exam), 
+                  class: "block w-full text-center bg-blue-500 text-white hover:bg-blue-600 rounded-lg px-4 py-2 font-semibold transition-colors",
+                  data: { turbo: false } %>
+            <% else %>
+              <!-- 아직 응시하지 않은 경우 -->
+              <%= link_to exam_path(exam), 
+                  class: "block w-full text-center bg-blue-500 text-white hover:bg-blue-600 rounded-lg px-4 py-2 font-semibold transition-colors" do %>
+                시작하기
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- 시험이 없는 경우 -->
+    <% if @exams.empty? %>
+      <div class="text-center py-20">
+        <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+        <p class="text-gray-600 text-lg">현재 응시 가능한 시험이 없습니다.</p>
+      </div>
+    <% end %>
+  </div>
+</div>

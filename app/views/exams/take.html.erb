@@ -1,0 +1,112 @@
+<div class="min-h-screen bg-gray-50" 
+     data-controller="timer autosave exam-progress"
+     data-timer-time-limit-value="<%= @exam.time_limit * 60 %>"
+     data-timer-started-at-value="<%= @submission.started_at.to_i %>"
+     data-autosave-exam-id-value="<%= @exam.id %>"
+     data-exam-progress-total-value="<%= @questions.count %>"
+     data-exam-progress-current-value="<%= @current_index + 1 %>">
+  
+  <!-- 고정 헤더 (타이머 + 진행률) -->
+  <div class="sticky top-0 z-50 bg-[#1A2B4C] text-white shadow-lg">
+    <div class="container mx-auto px-4 py-4">
+      <div class="flex items-center justify-between">
+        <!-- 시험 제목 -->
+        <div class="flex-1">
+          <h1 class="text-lg font-bold"><%= @exam.title %></h1>
+        </div>
+
+        <!-- 타이머 -->
+        <div class="flex items-center space-x-4">
+          <div class="flex items-center bg-white/10 rounded-lg px-4 py-2">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span class="font-mono text-xl font-bold" data-timer-target="display">
+              <%= Time.at(@submission.time_remaining).utc.strftime("%M:%S") %>
+            </span>
+          </div>
+
+          <!-- 진행률 -->
+          <div class="text-sm">
+            <span data-exam-progress-target="current"><%= @current_index + 1 %></span>
+            /
+            <span data-exam-progress-target="total"><%= @questions.count %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 진행률 바 -->
+      <div class="mt-3">
+        <div class="w-full bg-white/20 rounded-full h-2">
+          <div class="bg-blue-500 h-2 rounded-full transition-all duration-300" 
+               data-exam-progress-target="bar"
+               style="width: <%= (@submission.answers&.keys&.count || 0).to_f / @questions.count * 100 %>%">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 메인 컨텐츠 -->
+  <div class="container mx-auto px-4 py-8 max-w-4xl">
+    <!-- 문제 영역 (Turbo Frame) -->
+    <%= turbo_frame_tag "question_frame", 
+        src: exam_question_path(@exam, @current_question),
+        loading: :lazy do %>
+      <div class="flex items-center justify-center py-20">
+        <div class="text-center">
+          <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+          <p class="mt-4 text-gray-600">문제를 불러오는 중...</p>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- 네비게이션 버튼 -->
+    <div class="flex items-center justify-between mt-8">
+      <% if @current_index > 0 %>
+        <%= link_to exam_question_path(@exam, @questions[@current_index - 1]),
+            data: { turbo_frame: "question_frame", action: "exam-progress#previous" },
+            class: "bg-gray-500 text-white hover:bg-gray-600 rounded-lg px-6 py-3 font-bold transition-colors inline-flex items-center" do %>
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          이전 문제
+        <% end %>
+      <% else %>
+        <div></div>
+      <% end %>
+
+      <% if @current_index < @questions.count - 1 %>
+        <%= link_to exam_question_path(@exam, @questions[@current_index + 1]),
+            data: { turbo_frame: "question_frame", action: "exam-progress#next" },
+            class: "bg-blue-500 text-white hover:bg-blue-600 rounded-lg px-6 py-3 font-bold transition-colors inline-flex items-center" do %>
+          다음 문제
+          <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+          </svg>
+        <% end %>
+      <% else %>
+        <!-- 최종 제출 버튼 -->
+        <%= button_to submit_exam_path(@exam),
+            method: :post,
+            data: { 
+              turbo: false,
+              confirm: "정말로 제출하시겠습니까? 제출 후에는 수정할 수 없습니다." 
+            },
+            class: "bg-green-600 text-white hover:bg-green-700 rounded-lg px-8 py-3 font-bold transition-colors inline-flex items-center shadow-lg" do %>
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          최종 제출하기
+        <% end %>
+      <% end %>
+    </div>
+
+    <!-- 자동 저장 상태 -->
+    <div class="mt-4 text-center">
+      <p class="text-sm text-gray-500" data-autosave-target="status">
+        답안이 자동으로 저장됩니다
+      </p>
+    </div>
+  </div>
+</div>

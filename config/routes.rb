@@ -4,6 +4,21 @@ Rails.application.routes.draw do
   # 루트 페이지
   root "home#index"
 
+  # 시험 (Exams)
+  resources :exams, only: [:index, :show] do
+    member do
+      get :take      # 시험 응시 화면
+      post :submit   # 최종 제출
+    end
+    
+    # 중첩된 문제 리소스
+    resources :questions, only: [:show], controller: 'exams/questions' do
+      member do
+        patch :save_answer  # 답안 자동 저장
+      end
+    end
+  end
+
   # 헬스 체크
   get "up" => "rails/health#show", as: :rails_health_check
 end
