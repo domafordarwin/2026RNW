@@ -19,6 +19,9 @@ Rails.application.routes.draw do
     end
   end
 
+  # 시험 결과 (Reports)
+  resources :reports, only: [:index, :show]
+
   # 헬스 체크
   get "up" => "rails/health#show", as: :rails_health_check
 end

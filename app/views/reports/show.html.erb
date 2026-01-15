@@ -1,0 +1,170 @@
+<div class="min-h-screen bg-gray-50" data-controller="radar-chart">
+  <div class="container mx-auto px-4 py-8 max-w-6xl">
+    <!-- 뒤로 가기 -->
+    <div class="mb-6">
+      <%= link_to reports_path, class: "inline-flex items-center text-gray-600 hover:text-[#1A2B4C] transition-colors" do %>
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+        결과 목록으로 돌아가기
+      <% end %>
+    </div>
+
+    <!-- 시험 제목 -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-[#1A2B4C] mb-2"><%= @submission.exam.title %></h1>
+      <p class="text-gray-600">
+        응시일: <%= @submission.submitted_at.strftime('%Y년 %m월 %d일 %H:%M') %>
+      </p>
+    </div>
+
+    <!-- 종합 점수 카드 -->
+    <div class="bg-white rounded-xl shadow-md p-8 mb-6">
+      <h2 class="text-2xl font-bold text-[#1A2B4C] mb-6 text-center">종합 결과</h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <!-- 총점 -->
+        <div class="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg">
+          <div class="text-sm text-gray-600 mb-2">총점</div>
+          <div class="text-4xl font-bold text-blue-600 mb-1">
+            <%= @submission.total_score || 0 %>
+          </div>
+          <div class="text-sm text-gray-600">
+            / <%= @submission.exam.questions.sum(:score) %>점
+          </div>
+        </div>
+
+        <!-- 정답률 -->
+        <div class="text-center p-6 bg-gradient-to-br from-green-50 to-green-100 rounded-lg">
+          <div class="text-sm text-gray-600 mb-2">정답률</div>
+          <div class="text-4xl font-bold text-green-600 mb-1">
+            <%= @accuracy %>%
+          </div>
+          <div class="text-sm text-gray-600">
+            <%= @correct_count %> / <%= @total_questions %>문제
+          </div>
+        </div>
+
+        <!-- 소요 시간 -->
+        <div class="text-center p-6 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg">
+          <div class="text-sm text-gray-600 mb-2">소요 시간</div>
+          <div class="text-4xl font-bold text-purple-600 mb-1">
+            <%= (((@submission.submitted_at - @submission.started_at) / 60).to_i) %>
+          </div>
+          <div class="text-sm text-gray-600">분</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 영역별 분석 -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <!-- 방사형 차트 -->
+      <div class="bg-white rounded-xl shadow-md p-8">
+        <h2 class="text-xl font-bold text-[#1A2B4C] mb-6">영역별 점수</h2>
+        <div class="relative" style="height: 400px;">
+          <canvas 
+            data-radar-chart-target="canvas"
+            data-labels="<%= @chart_data[:labels].to_json %>"
+            data-scores="<%= @chart_data[:scores].to_json %>">
+          </canvas>
+        </div>
+      </div>
+
+      <!-- 영역별 상세 분석 -->
+      <div class="bg-white rounded-xl shadow-md p-8">
+        <h2 class="text-xl font-bold text-[#1A2B4C] mb-6">영역별 상세 분석</h2>
+        
+        <div class="space-y-4">
+          <% analysis = @submission.result_analysis || {} %>
+          <% analysis.each do |category, data| %>
+            <% 
+              correct = data[:correct] || data['correct'] || 0
+              total = data[:total] || data['total'] || 1
+              percentage = (correct.to_f / total * 100).round(1)
+              score = data[:score] || data['score'] || 0
+              max_score = data[:max_score] || data['max_score'] || 0
+            %>
+            
+            <div class="border-l-4 border-blue-500 pl-4 py-2">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-semibold text-gray-800"><%= category %></h3>
+                <span class="text-sm font-bold text-blue-600">
+                  <%= score %> / <%= max_score %>점
+                </span>
+              </div>
+              
+              <div class="flex items-center mb-2">
+                <div class="flex-1 bg-gray-200 rounded-full h-2 mr-3">
+                  <div class="bg-blue-500 h-2 rounded-full transition-all duration-500"
+                       style="width: <%= percentage %>%">
+                  </div>
+                </div>
+                <span class="text-sm text-gray-600 w-16 text-right">
+                  <%= percentage %>%
+                </span>
+              </div>
+              
+              <p class="text-xs text-gray-500">
+                <%= correct %> / <%= total %>문제 정답
+              </p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- 학습 조언 -->
+    <div class="bg-gradient-to-r from-[#1A2B4C] to-blue-600 text-white rounded-xl shadow-md p-8">
+      <h2 class="text-2xl font-bold mb-4">학습 조언</h2>
+      <div class="space-y-3">
+        <% if @accuracy >= 80 %>
+          <p class="flex items-start">
+            <svg class="w-6 h-6 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+            </svg>
+            <span>우수한 성적입니다! 현재 수준을 유지하며 더 어려운 난이도의 독서를 시도해보세요.</span>
+          </p>
+        <% elsif @accuracy >= 60 %>
+          <p class="flex items-start">
+            <svg class="w-6 h-6 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+            </svg>
+            <span>양호한 성적입니다. 취약한 영역을 집중적으로 학습하면 더 좋은 결과를 얻을 수 있습니다.</span>
+          </p>
+        <% else %>
+          <p class="flex items-start">
+            <svg class="w-6 h-6 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+            </svg>
+            <span>기초부터 차근차근 학습이 필요합니다. 쉬운 독서부터 시작하여 단계적으로 난이도를 높여가세요.</span>
+          </p>
+        <% end %>
+        
+        <% 
+          weak_category = analysis.min_by { |k, v| (v[:percentage] || v['percentage'] || 0) }
+          if weak_category
+            category_name = weak_category[0]
+        %>
+          <p class="flex items-start">
+            <svg class="w-6 h-6 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path>
+              <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path>
+            </svg>
+            <span><strong><%= category_name %></strong> 영역이 상대적으로 취약합니다. 이 부분을 중점적으로 학습하세요.</span>
+          </p>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- 다시 시험 보기 버튼 -->
+    <div class="mt-8 text-center">
+      <%= link_to exams_path, 
+          class: "inline-block bg-blue-500 text-white hover:bg-blue-600 rounded-lg px-8 py-3 font-bold transition-colors shadow-lg" do %>
+        <svg class="inline-block w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+        다른 시험 보러 가기
+      <% end %>
+    </div>
+  </div>
+</div>

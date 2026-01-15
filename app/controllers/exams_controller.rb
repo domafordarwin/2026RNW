@@ -17,8 +17,7 @@ class ExamsController < ApplicationController
     @submission = current_user.submissions.find_or_initialize_by(exam: @exam)
     
     # 이미 제출한 경우 결과 화면으로 리다이렉트
-    # TODO: 결과 화면 구현 후 report_path(@submission)로 변경
-    redirect_to exams_path, notice: "이미 제출한 시험입니다." if @submission.submitted?
+    redirect_to report_path(@submission), notice: "이미 제출한 시험입니다." if @submission.submitted?
   end
 
   # GET /exams/:id/take
@@ -27,8 +26,7 @@ class ExamsController < ApplicationController
     
     # 이미 제출한 경우 결과 화면으로 리다이렉트
     if @submission.submitted?
-      # TODO: 결과 화면 구현 후 report_path(@submission)로 변경
-      redirect_to exams_path, alert: "이미 제출한 시험입니다."
+      redirect_to report_path(@submission), alert: "이미 제출한 시험입니다."
       return
     end
     
@@ -64,8 +62,7 @@ class ExamsController < ApplicationController
     @submission.grade_exam!
     
     if @submission.save
-      # TODO: 결과 화면 구현 후 report_path(@submission)로 변경
-      redirect_to exams_path, notice: "시험이 제출되었습니다. 채점 결과를 확인하세요."
+      redirect_to report_path(@submission), notice: "시험이 제출되었습니다. 채점 결과를 확인하세요."
     else
       redirect_to take_exam_path(@exam), alert: "제출 중 오류가 발생했습니다."
     end

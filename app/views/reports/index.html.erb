@@ -1,0 +1,67 @@
+<div class="min-h-screen bg-gray-50">
+  <div class="container mx-auto px-4 py-8">
+    <!-- 페이지 헤더 -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-[#1A2B4C] mb-2">내 시험 결과</h1>
+      <p class="text-gray-600">응시한 시험의 결과를 확인하세요</p>
+    </div>
+
+    <% if @submissions.empty? %>
+      <!-- 결과가 없는 경우 -->
+      <div class="text-center py-20">
+        <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+        <p class="text-gray-600 text-lg mb-4">아직 제출한 시험이 없습니다.</p>
+        <%= link_to "시험 보러 가기", exams_path, class: "inline-block bg-blue-500 text-white hover:bg-blue-600 rounded-lg px-6 py-3 font-semibold transition-colors" %>
+      </div>
+    <% else %>
+      <!-- 결과 목록 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <% @submissions.each do |submission| %>
+          <div class="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow overflow-hidden">
+            <!-- 점수 헤더 -->
+            <div class="bg-gradient-to-r from-[#1A2B4C] to-blue-600 text-white p-6">
+              <div class="text-center">
+                <div class="text-4xl font-bold mb-2">
+                  <%= submission.total_score || 0 %>점
+                </div>
+                <div class="text-sm opacity-90">
+                  총 <%= submission.exam.questions.sum(:score) %>점 만점
+                </div>
+              </div>
+            </div>
+
+            <!-- 시험 정보 -->
+            <div class="p-6">
+              <h3 class="font-bold text-lg text-[#1A2B4C] mb-3">
+                <%= submission.exam.title %>
+              </h3>
+
+              <div class="space-y-2 mb-4">
+                <div class="flex items-center text-sm text-gray-600">
+                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                  <%= submission.submitted_at.strftime('%Y년 %m월 %d일 %H:%M') %>
+                </div>
+
+                <div class="flex items-center text-sm text-gray-600">
+                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  소요 시간: <%= ((submission.submitted_at - submission.started_at) / 60).to_i %>분
+                </div>
+              </div>
+
+              <%= link_to report_path(submission), 
+                  class: "block w-full text-center bg-blue-500 text-white hover:bg-blue-600 rounded-lg px-4 py-2 font-semibold transition-colors" do %>
+                상세 결과 보기
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
