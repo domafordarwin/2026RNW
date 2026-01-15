@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rails --version:*)",
+      "Bash(node:*)",
+      "Bash(powershell -Command \"ruby --version\")",
+      "Bash(powershell:*)",
+      "Bash(cmd /c \"dir C:\\\\Ruby* 2>nul\")",
+      "Bash(cmd /c \"if exist C:\\\\Ruby33-x64\\\\bin\\\\ruby.exe echo Ruby found at C:\\\\Ruby33-x64\")",
+      "Bash(cmd /c \"if exist C:\\\\Ruby32-x64\\\\bin\\\\ruby.exe echo Ruby found at C:\\\\Ruby32-x64\")",
+      "Bash(cmd /c \"C:\\\\Ruby32-x64\\\\bin\\\\ruby.exe --version 2>nul || C:\\\\Ruby31-x64\\\\bin\\\\ruby.exe --version 2>nul || where ruby 2>nul\")",
+      "Bash(cmd /c \"cd /d c:\\\\WorkSpace\\\\Project\\\\AI_Project\\\\vive_coding\\\\Reading_New_Wave && rails new . --database=postgresql --css=tailwind --skip-test --name=reading_new_wave\")",
+      "Bash(rails new:*)",
+      "Bash(C:/Ruby34-x64/bin/rails.bat:*)",
+      "Bash(C:/Ruby34-x64/bin/bundle.bat install:*)",
+      "Bash(git remote add:*)",
+      "Bash(git branch:*)",
+      "Bash(ping:*)",
+      "Bash(where:*)"
+    ]
+  }
+}

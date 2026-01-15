@@ -1,0 +1,80 @@
+<div class="max-w-md mx-auto">
+  <div class="card">
+    <div class="text-center mb-6">
+      <%= image_tag "logo.png", alt: "독서 새물결", class: "h-16 mx-auto mb-4" %>
+      <h2 class="text-2xl font-bold text-[#1A2B4C]">회원가입</h2>
+      <p class="text-gray-600 mt-2">독서 새물결과 함께 문해력을 키워보세요</p>
+    </div>
+
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "space-y-4" }) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
+
+      <%# 역할 선택 %>
+      <div>
+        <%= f.label :role, "가입 유형", class: "form-label" %>
+        <div class="grid grid-cols-2 gap-2 mt-2">
+          <% [["student", "학생"], ["teacher", "교사"], ["parent", "학부모"]].each do |value, label| %>
+            <label class="flex items-center justify-center p-3 border-2 rounded-lg cursor-pointer transition-colors peer-checked:border-blue-500 peer-checked:bg-blue-50 hover:border-gray-400">
+              <%= f.radio_button :role, value, class: "peer sr-only", required: true %>
+              <span class="peer-checked:text-blue-600 peer-checked:font-medium"><%= label %></span>
+            </label>
+          <% end %>
+        </div>
+      </div>
+
+      <%# 이름 %>
+      <div>
+        <%= f.label :name, "이름", class: "form-label" %>
+        <%= f.text_field :name, class: "form-input", placeholder: "홍길동", required: true %>
+      </div>
+
+      <%# 이메일 %>
+      <div>
+        <%= f.label :email, "이메일", class: "form-label" %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-input", placeholder: "email@example.com" %>
+      </div>
+
+      <%# 학교명 (선택) %>
+      <div>
+        <%= f.label :school_name, "학교명 (선택)", class: "form-label" %>
+        <%= f.text_field :school_name, class: "form-input", placeholder: "OO초등학교" %>
+      </div>
+
+      <%# 학년/반 (학생용) %>
+      <div class="grid grid-cols-2 gap-4" id="student-fields">
+        <div>
+          <%= f.label :grade, "학년", class: "form-label" %>
+          <%= f.select :grade, options_for_select((3..10).map { |g| ["#{g}학년", g] }), { include_blank: "선택" }, class: "form-input" %>
+        </div>
+        <div>
+          <%= f.label :class_number, "반", class: "form-label" %>
+          <%= f.number_field :class_number, class: "form-input", placeholder: "1", min: 1, max: 20 %>
+        </div>
+      </div>
+
+      <%# 비밀번호 %>
+      <div>
+        <%= f.label :password, "비밀번호", class: "form-label" %>
+        <% if @minimum_password_length %>
+          <span class="text-sm text-gray-500">(최소 <%= @minimum_password_length %>자)</span>
+        <% end %>
+        <%= f.password_field :password, autocomplete: "new-password", class: "form-input", placeholder: "••••••••" %>
+      </div>
+
+      <%# 비밀번호 확인 %>
+      <div>
+        <%= f.label :password_confirmation, "비밀번호 확인", class: "form-label" %>
+        <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-input", placeholder: "••••••••" %>
+      </div>
+
+      <div class="pt-4">
+        <%= f.submit "회원가입", class: "btn-primary w-full py-3" %>
+      </div>
+    <% end %>
+
+    <div class="mt-6 text-center text-sm text-gray-600">
+      이미 계정이 있으신가요?
+      <%= link_to "로그인", new_user_session_path, class: "text-blue-500 hover:text-blue-600 font-medium" %>
+    </div>
+  </div>
+</div>

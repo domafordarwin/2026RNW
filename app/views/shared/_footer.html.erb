@@ -1,0 +1,45 @@
+<footer class="bg-[#1A2B4C] text-gray-300 mt-auto">
+  <div class="container mx-auto px-4 py-8 md:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <%# 회사 정보 %>
+      <div>
+        <div class="flex items-center space-x-2 mb-4">
+          <%= image_tag "logo.png", alt: "독서 새물결", class: "h-8 w-auto" %>
+          <span class="text-white font-bold">독서 새물결</span>
+        </div>
+        <p class="text-sm text-gray-400">
+          학년별 문해력 진단 및<br>
+          맞춤형 독서 추천 플랫폼
+        </p>
+      </div>
+
+      <%# 빠른 링크 %>
+      <div>
+        <h3 class="text-white font-semibold mb-4">바로가기</h3>
+        <ul class="space-y-2 text-sm">
+          <li><%= link_to "진단 소개", "#", class: "hover:text-white" %></li>
+          <li><%= link_to "이용 안내", "#", class: "hover:text-white" %></li>
+          <li><%= link_to "자주 묻는 질문", "#", class: "hover:text-white" %></li>
+          <li><%= link_to "문의하기", "#", class: "hover:text-white" %></li>
+        </ul>
+      </div>
+
+      <%# 연락처 %>
+      <div>
+        <h3 class="text-white font-semibold mb-4">고객센터</h3>
+        <ul class="space-y-2 text-sm text-gray-400">
+          <li>평일 09:00 - 18:00</li>
+          <li>이메일: support@readingnewwave.kr</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-gray-700 mt-8 pt-8 text-center text-sm text-gray-400">
+      <p>&copy; <%= Date.current.year %> 독서 새물결. All rights reserved.</p>
+      <div class="mt-2 space-x-4">
+        <%= link_to "이용약관", "#", class: "hover:text-white" %>
+        <%= link_to "개인정보처리방침", "#", class: "hover:text-white" %>
+      </div>
+    </div>
+  </div>
+</footer>

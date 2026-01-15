@@ -1,0 +1,80 @@
+<nav class="bg-[#1A2B4C] shadow-lg sticky top-0 z-50">
+  <div class="container mx-auto px-4 md:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <%# 로고 %>
+      <%= link_to root_path, class: "flex items-center space-x-2" do %>
+        <%= image_tag "logo.png", alt: "독서 새물결", class: "h-10 w-auto" %>
+        <span class="text-white font-bold text-lg hidden sm:block">독서 새물결</span>
+      <% end %>
+
+      <%# 데스크톱 메뉴 %>
+      <div class="hidden md:flex items-center space-x-4">
+        <% if user_signed_in? %>
+          <% if current_user.student? %>
+            <%= link_to "진단 센터", "#", class: "text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
+            <%= link_to "내 리포트", "#", class: "text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
+          <% elsif current_user.teacher? %>
+            <%= link_to "대시보드", "#", class: "text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
+            <%= link_to "학생 관리", "#", class: "text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
+          <% elsif current_user.parent? %>
+            <%= link_to "자녀 리포트", "#", class: "text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
+          <% elsif current_user.admin? %>
+            <%= link_to "관리자", "#", class: "text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
+          <% end %>
+
+          <div class="relative" data-controller="dropdown">
+            <button type="button" data-action="click->dropdown#toggle" class="flex items-center text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+              <span><%= current_user.name %></span>
+              <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <div data-dropdown-target="menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+              <%= link_to "내 정보", "#", class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
+              <%= button_to "로그아웃", destroy_user_session_path, method: :delete, class: "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
+            </div>
+          </div>
+        <% else %>
+          <%= link_to "로그인", new_user_session_path, class: "text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
+          <%= link_to "회원가입", new_user_registration_path, class: "bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium" %>
+        <% end %>
+      </div>
+
+      <%# 모바일 메뉴 버튼 %>
+      <div class="md:hidden">
+        <button type="button" data-controller="mobile-menu" data-action="click->mobile-menu#toggle" class="text-gray-300 hover:text-white p-2">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <%# 모바일 메뉴 %>
+  <div id="mobile-menu" class="hidden md:hidden bg-[#1A2B4C] border-t border-gray-700">
+    <div class="px-2 pt-2 pb-3 space-y-1">
+      <% if user_signed_in? %>
+        <% if current_user.student? %>
+          <%= link_to "진단 센터", "#", class: "block text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium" %>
+          <%= link_to "내 리포트", "#", class: "block text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium" %>
+        <% elsif current_user.teacher? %>
+          <%= link_to "대시보드", "#", class: "block text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium" %>
+          <%= link_to "학생 관리", "#", class: "block text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium" %>
+        <% elsif current_user.parent? %>
+          <%= link_to "자녀 리포트", "#", class: "block text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium" %>
+        <% elsif current_user.admin? %>
+          <%= link_to "관리자", "#", class: "block text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium" %>
+        <% end %>
+        <div class="border-t border-gray-700 pt-2 mt-2">
+          <span class="block text-gray-400 px-3 py-2 text-sm"><%= current_user.name %></span>
+          <%= link_to "내 정보", "#", class: "block text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium" %>
+          <%= button_to "로그아웃", destroy_user_session_path, method: :delete, class: "block w-full text-left text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium" %>
+        </div>
+      <% else %>
+        <%= link_to "로그인", new_user_session_path, class: "block text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium" %>
+        <%= link_to "회원가입", new_user_registration_path, class: "block text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium" %>
+      <% end %>
+    </div>
+  </div>
+</nav>
