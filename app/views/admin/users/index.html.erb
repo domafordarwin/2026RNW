@@ -1,0 +1,90 @@
+<div class="min-h-screen bg-gray-50">
+  <%= render 'admin/shared/navbar' %>
+
+  <div class="container mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-8">
+      <h1 class="text-3xl font-bold text-[#1A2B4C]">사용자 관리</h1>
+    </div>
+
+    <!-- 필터 및 검색 -->
+    <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+      <%= form_with url: admin_users_path, method: :get, class: "flex flex-wrap gap-4" do |f| %>
+        <div class="flex-1 min-w-[200px]">
+          <%= f.text_field :search, value: params[:search], 
+              class: "w-full px-4 py-2 border border-gray-300 rounded-lg", 
+              placeholder: "이름 또는 이메일 검색" %>
+        </div>
+        
+        <div class="min-w-[150px]">
+          <%= f.select :role, 
+              options_for_select([['전체', ''], ['학생', 'student'], ['교사', 'teacher'], ['학부모', 'parent'], ['관리자', 'admin']], params[:role]),
+           class: "w-full px-4 py-2 border border-gray-300 rounded-lg" %>
+        </div>
+        
+        <%= f.submit "검색", class: "bg-blue-500 text-white hover:bg-blue-600 rounded-lg px-6 py-2 font-semibold cursor-pointer" %>
+        <%= link_to "초기화", admin_users_path, class: "bg-gray-200 text-gray-700 hover:bg-gray-300 rounded-lg px-6 py-2 font-semibold" %>
+      <% end %>
+    </div>
+
+    <!-- 사용자 목록 테이블 -->
+    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">이름</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">이메일</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">역할</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">학교/학년</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">가입일</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">액션</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <% @users.each do |user| %>
+              <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="font-medium text-gray-900"><%= user.name %></div>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">
+                  <%= user.email %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-3 py-1 inline-flex text-xs font-semibold rounded-full 
+                               <%= case user.role
+                                   when 'student' then 'bg-blue-100 text-blue-800'
+                                   when 'teacher' then 'bg-green-100 text-green-800'
+                                   when 'parent' then 'bg-purple-100 text-purple-800'
+                                   when 'admin' then 'bg-red-100 text-red-800'
+                                   end %>">
+                    <%= user.role_i18n %>
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-500">
+                  <% if user.student? %>
+                    <%= user.school_name %> <%= user.grade %>학년
+                  <% elsif user.teacher? %>
+                    <%= user.school_name %>
+                  <% else %>
+                    -
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <%= user.created_at.strftime('%Y-%m-%d') %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+                  <%= link_to "상세", admin_user_path(user), class: "text-blue-600 hover:text-blue-800 font-medium" %>
+                  <% unless user == current_user %>
+                    <%= button_to "삭제", admin_user_path(user), method: :delete, 
+                        data: { confirm: "정말 #{user.name} 사용자를 삭제하시겠습니까?" },
+                        class: "text-red-600 hover:text-red-800 font-medium" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

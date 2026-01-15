@@ -34,6 +34,13 @@ Rails.application.routes.draw do
     resources :children, only: [:new, :create, :show]
   end
 
+  # 관리자 포털 (Admin)
+  namespace :admin do
+    get 'dashboard', to: 'dashboard#index', as: 'dashboard'
+    resources :users, only: [:index, :show, :destroy]
+    resources :exams
+  end
+
   # 헬스 체크
   get "up" => "rails/health#show", as: :rails_health_check
 end
