@@ -1,0 +1,109 @@
+<div class="min-h-screen bg-gray-50">
+  <%= render 'parent/shared/navbar' %>
+
+  <div class="container mx-auto px-4 py-8">
+    <div class="mb-6">
+      <%= link_to parent_dashboard_path, class: "inline-flex items-center text-gray-600 hover:text-[#1A2B4C] transition-colors" do %>
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+        대시보드로 돌아가기
+      <% end %>
+    </div>
+
+    <!-- 자녀 정보 헤더 -->
+    <div class="bg-white rounded-xl shadow-md p-8 mb-6">
+      <div class="flex items-center">
+        <div class="bg-blue-100 p-4 rounded-full mr-4">
+          <svg class="w-12 h-12 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-3xl font-bold text-[#1A2B4C]"><%= @child.name %></h1>
+          <p class="text-gray-600 mt-1">
+            <%= @child.school_name %> • <%= @child.grade %>학년 <%= @child.class_number %>반
+          </p>
+        </div>
+      </div>
+
+      <!-- 통계 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+        <div class="p-4 bg-blue-50 rounded-lg">
+          <p class="text-sm text-gray-600 mb-1">총 응시 횟수</p>
+          <p class="text-3xl font-bold text-blue-600"><%= @total_exams %></p>
+        </div>
+        <div class="p-4 bg-purple-50 rounded-lg">
+          <p class="text-sm text-gray-600 mb-1">평균 점수</p>
+          <p class="text-3xl font-bold text-purple-600"><%= @average_score %></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 시험 결과 목록 -->
+    <div class="bg-white rounded-xl shadow-md p-8">
+      <h2 class="text-xl font-bold text-[#1A2B4C] mb-6">시험 결과</h2>
+
+      <% if @submissions.any? %>
+        <div class="space-y-4">
+          <% @submissions.each do |submission| %>
+            <div class="border border-gray-200 rounded-lg p-6 hover:border-blue-300 transition-colors">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex-1">
+                  <h3 class="font-semibold text-gray-900 text-lg mb-1">
+                    <%= submission.exam.title %>
+                  </h3>
+                  <p class="text-sm text-gray-500">
+                    <%= submission.submitted_at.strftime('%Y년 %m월 %d일 %H:%M') %>
+                  </p>
+                </div>
+                <div class="text-right">
+                  <div class="text-3xl font-bold 
+                              <%= submission.total_score >= 80 ? 'text-green-600' : 
+                                  submission.total_score >= 60 ? 'text-yellow-600' : 
+                                  'text-red-600' %>">
+                    <%= submission.total_score %>점
+                  </div>
+                  <p class="text-sm text-gray-500">
+                    / <%= submission.exam.questions.sum(:score) %>점
+                  </p>
+                </div>
+              </div>
+
+              <!-- 영역별 점수 -->
+              <% if submission.result_analysis.present? %>
+                <div class="border-t pt-4">
+                  <h4 class="text-sm font-semibold text-gray-700 mb-3">영역별 점수</h4>
+                  <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    <% analysis = submission.result_analysis %>
+                    <% analysis.each do |category, data| %>
+                      <% 
+                        percentage = data[:percentage] || data['percentage'] || 0
+                      %>
+                      <div class="text-center p-2 bg-gray-50 rounded">
+                        <p class="text-xs text-gray-600 mb-1"><%= category %></p>
+                        <p class="text-lg font-bold text-gray-900"><%= percentage %>%</p>
+                      </div>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+
+              <%= link_to report_path(submission), 
+                  class: "block mt-4 text-center text-blue-600 hover:text-blue-800 font-medium transition-colors" do %>
+                상세 결과 보기 →
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center py-20 text-gray-500">
+          <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          <p class="text-lg">아직 응시한 시험이 없습니다.</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

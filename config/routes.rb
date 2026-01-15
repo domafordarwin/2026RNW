@@ -28,6 +28,12 @@ Rails.application.routes.draw do
     resources :students, only: [:index, :new, :create, :show]
   end
 
+  # 학부모 포털 (Parent)
+  namespace :parent do
+    get 'dashboard', to: 'dashboard#index', as: 'dashboard'
+    resources :children, only: [:new, :create, :show]
+  end
+
   # 헬스 체크
   get "up" => "rails/health#show", as: :rails_health_check
 end

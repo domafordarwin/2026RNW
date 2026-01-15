@@ -1,0 +1,43 @@
+<nav class="bg-[#1A2B4C] text-white shadow-lg">
+  <div class="container mx-auto px-4">
+    <div class="flex items-center justify-between h-16">
+      <!-- 로고 및 타이틀 -->
+      <div class="flex items-center space-x-4">
+        <h1 class="text-xl font-bold">학부모 포털</h1>
+      </div>
+
+      <!-- 메뉴 -->
+      <div class="flex items-center space-x-6">
+        <%= link_to parent_dashboard_path, class: "hover:text-blue-300 transition-colors flex items-center" do %>
+          <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+          </svg>
+          대시보드
+        <% end %>
+
+        <%= link_to new_parent_child_path, class: "hover:text-blue-300 transition-colors flex items-center" do %>
+          <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+          </svg>
+          자녀 추가
+        <% end %>
+
+        <!-- 사용자 정보 -->
+        <div class="border-l border-white/30 pl-6">
+          <div class="flex items-center space-x-3">
+            <div class="text-right">
+              <p class="text-sm font-semibold"><%= current_user.name %></p>
+              <p class="text-xs text-gray-300">학부모</p>
+            </div>
+            <%= link_to destroy_user_session_path, method: :delete, 
+                class: "hover:text-red-300 transition-colors" do %>
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+              </svg>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
