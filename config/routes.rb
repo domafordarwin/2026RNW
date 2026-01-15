@@ -22,6 +22,12 @@ Rails.application.routes.draw do
   # 시험 결과 (Reports)
   resources :reports, only: [:index, :show]
 
+  # 교사 포털 (Teacher)
+  namespace :teacher do
+    get 'dashboard', to: 'dashboard#index', as: 'dashboard'
+    resources :students, only: [:index, :new, :create, :show]
+  end
+
   # 헬스 체크
   get "up" => "rails/health#show", as: :rails_health_check
 end

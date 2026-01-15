@@ -1,0 +1,194 @@
+<div class="min-h-screen bg-gray-50">
+  <!-- 교사 네비게이션 바 -->
+  <%= render 'teacher/shared/navbar' %>
+
+  <div class="container mx-auto px-4 py-8" data-controller="bar-chart">
+    <!-- 페이지 헤더 -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-[#1A2B4C] mb-2">교사 대시보드</h1>
+      <p class="text-gray-600"><%= current_user.school_name %></p>
+    </div>
+
+    <!-- 통계 카드 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <!-- 전체 학생 수 -->
+      <div class="bg-white rounded-xl shadow-md p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600 mb-1">전체 학생</p>
+            <p class="text-3xl font-bold text-[#1A2B4C]"><%= @total_students %></p>
+          </div>
+          <div class="bg-blue-100 p-3 rounded-lg">
+            <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 응시율 -->
+      <div class="bg-white rounded-xl shadow-md p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600 mb-1">응시율</p>
+            <p class="text-3xl font-bold text-green-600"><%= @completion_rate %>%</p>
+          </div>
+          <div class="bg-green-100 p-3 rounded-lg">
+            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 평균 점수 -->
+      <div class="bg-white rounded-xl shadow-md p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600 mb-1">평균 점수</p>
+            <p class="text-3xl font-bold text-purple-600"><%= @average_score %></p>
+          </div>
+          <div class="bg-purple-100 p-3 rounded-lg">
+            <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 응시 건수 -->
+      <div class="bg-white rounded-xl shadow-md p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600 mb-1">총 응시 건수</p>
+            <p class="text-3xl font-bold text-orange-600"><%= @total_submissions %></p>
+          </div>
+          <div class="bg-orange-100 p-3 rounded-lg">
+            <svg class="w-8 h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      <!-- 영역별 평균 점수 차트 -->
+      <div class="bg-white rounded-xl shadow-md p-8">
+        <h2 class="text-xl font-bold text-[#1A2B4C] mb-6">영역별 평균 점수</h2>
+        
+        <% if @category_data[:labels].any? %>
+          <div style="height: 400px;">
+            <canvas 
+              data-bar-chart-target="canvas"
+              data-labels="<%= @category_data[:labels].to_json %>"
+              data-scores="<%= @category_data[:scores].to_json %>">
+            </canvas>
+          </div>
+        <% else %>
+          <div class="text-center py-20 text-gray-500">
+            <p>아직 응시 데이터가 없습니다.</p>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- 최고/최저 점수 -->
+      <div class="bg-white rounded-xl shadow-md p-8">
+        <h2 class="text-xl font-bold text-[#1A2B4C] mb-6">점수 분포</h2>
+        
+        <div class="space-y-6">
+          <!-- 최고 점수 -->
+          <% if @highest_submission %>
+            <div class="border-l-4 border-green-500 pl-4 py-3 bg-green-50 rounded-r-lg">
+              <p class="text-sm text-gray-600 mb-1">최고 점수</p>
+              <p class="text-2xl font-bold text-green-600 mb-2">
+                <%= @highest_submission.total_score %>점
+              </p>
+              <p class="text-sm text-gray-700">
+                <strong><%= @highest_submission.user.name %></strong>
+                (<%= @highest_submission.user.grade %>학년 <%= @highest_submission.user.class_number %>반)
+              </p>
+              <p class="text-xs text-gray-500 mt-1">
+                <%= @highest_submission.exam.title %>
+              </p>
+            </div>
+          <% end %>
+
+          <!-- 최저 점수 -->
+          <% if @lowest_submission %>
+            <div class="border-l-4 border-red-500 pl-4 py-3 bg-red-50 rounded-r-lg">
+              <p class="text-sm text-gray-600 mb-1">최저 점수</p>
+              <p class="text-2xl font-bold text-red-600 mb-2">
+                <%= @lowest_submission.total_score %>점
+              </p>
+              <p class="text-sm text-gray-700">
+                <strong><%= @lowest_submission.user.name %></strong>
+                (<%= @lowest_submission.user.grade %>학년 <%= @lowest_submission.user.class_number %>반)
+              </p>
+              <p class="text-xs text-gray-500 mt-1">
+                <%= @lowest_submission.exam.title %>
+              </p>
+            </div>
+          <% end %>
+
+          <% if @highest_submission.nil? && @lowest_submission.nil? %>
+            <div class="text-center py-20 text-gray-500">
+              <p>아직 제출된 시험이 없습니다.</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- 최근 응시 내역 -->
+    <div class="bg-white rounded-xl shadow-md p-8">
+      <h2 class="text-xl font-bold text-[#1A2B4C] mb-6">최근 응시 내역</h2>
+      
+      <% if @recent_submissions.any? %>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">학생</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">학년/반</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">시험</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">점수</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">응시일</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <% @recent_submissions.each do |submission| %>
+                <tr class="hover:bg-gray-50">
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="font-medium text-gray-900"><%= submission.user.name %></div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <%= submission.user.grade %>학년 <%= submission.user.class_number %>반
+                  </td>
+                  <td class="px-6 py-4 text-sm text-gray-900">
+                    <%= submission.exam.title %>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-3 py-1 inline-flex text-sm font-semibold rounded-full 
+                                 <%= submission.total_score >= 80 ? 'bg-green-100 text-green-800' : 
+                                     submission.total_score >= 60 ? 'bg-yellow-100 text-yellow-800' : 
+                                     'bg-red-100 text-red-800' %>">
+                      <%= submission.total_score %>점
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <%= submission.submitted_at.strftime('%m/%d %H:%M') %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="text-center py-20 text-gray-500">
+          <p>최근 응시 내역이 없습니다.</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
